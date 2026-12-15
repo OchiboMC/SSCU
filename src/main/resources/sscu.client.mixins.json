@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.sscu.mixin.client",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CameraMixin",
+    "ClientLivingEntityMixin",
+    "EntityRenderDispatcherMixin",
+    "GameRendererMixin",
+    "HumanoidModelMixin",
+    "KeyboardInputMixin",
+    "LivingEntityRendererMixin",
+    "LocalPlayerMixin",
+    "MinecraftAttackMixin",
+    "MouseHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

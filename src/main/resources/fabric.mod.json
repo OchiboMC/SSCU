@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "super_smash_crafters_ultimate",
+  "version": "$version",
+  "name": "Super Smash Crafters Ultimate",
+  "description": "Smash-style sword charge attacks and dramatic finisher cinematics for Minecraft.",
+  "entrypoints": {
+    "main": ["dev.sscu.SSCUMod"],
+    "client": ["dev.sscu.client.SSCUClient"]
+  },
+  "mixins": [
+    "sscu.mixins.json",
+    {"config": "sscu.client.mixins.json", "environment": "client"}
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,18 @@
+# Build outputs & Gradle cache
+.gradle/
+build/
+out/
+run/
+run_smoke/
+*.log
+
+# Compiled / packaged artifacts (keep Gradle wrapper jar)
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,63 @@
+plugins { id 'java' }
+
+version = project.mod_version
+group = 'dev.sscu'
+base.archivesName = 'super-smash-crafters-ultimate-fabric-26.3'
+
+def defaultMeta = new File(System.getenv('APPDATA') ?: System.getProperty('user.home'), 'ModrinthApp/meta')
+def meta = file(providers.gradleProperty('modrinthMeta').getOrElse(defaultMeta.path))
+def gameId = project.minecraft_version + '-' + project.loader_version
+def manifest = new File(meta, ('versions/' + gameId + '/' + gameId + '.json'))
+def game = new File(meta, ('versions/' + gameId + '/' + gameId + '.jar'))
+if (!manifest.isFile() || !game.isFile()) {
+    throw new GradleException("Install Fabric $gameId in Modrinth App, or pass -PmodrinthMeta=<meta directory>")
+}
+def libraries = new groovy.json.JsonSlurper().parse(manifest).libraries.collect {
+    def path = it.downloads?.artifact?.path
+    if (!path && it.name != null) {
+        def c = it.name.tokenize(':')
+        if (c.size() >= 3) path = c[0].replace('.', '/') + '/' + c[1] + '/' + c[2] + '/' + c[1] + '-' + c[2] + (c.size() > 3 ? '-' + c[3] : '') + '.jar'
+    }
+    path == null ? null : new File(meta, "libraries/$path")
+}.findAll { it != null && it.isFile() }
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly files(game, libraries)
+    compileOnly "net.fabricmc.fabric-api:fabric-api:$project.fabric_api_version"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.named('jar') {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.register('sscuTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.sscu.SSCUTest'
+}
+
+check.dependsOn 'sscuTest'
+tasks.named('test') { enabled = false }
